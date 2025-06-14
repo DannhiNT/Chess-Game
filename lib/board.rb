@@ -60,6 +60,12 @@ class Board
     puts "\n"
   end
 
+  def cell_at(pos)
+    row, col = pos
+    return nil unless on_board?(pos) 
+    @board[row][col]
+  end
+
   def empty?(pos) # pos = [row, col]
     row, col = pos
     return true if @board[row][col] == " " || @board[row][col] == nil

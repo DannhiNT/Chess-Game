@@ -15,7 +15,7 @@ class Game
     @board.set_up_board
     @player1 = Player.new("White", :white)
     @player2 = Player.new("Black", :black)
-    @current_player = :white
+    @current_player = @player1
   end
 
   def switch_turn
@@ -50,28 +50,36 @@ class Game
       return false
     end
 
-    unless piece.valid_moves.include?(move_to)
+    unless piece.valid_move(move_from, @board).include?(move_to)
       puts "Invalid move for #{piece.name} at #{index_to_notation(move_from)}. Try again!"
       return false
     end
-
     true
   end
 
   def play 
     loop do
       @board.display_board
-      puts "#{@current_player}'s turn"
+      puts "#{@current_player.name}'s turn"
       player_move_from, player_move_to = get_move_input
-      if valid_move?(player_move_from, player_move_to)
+      next if !valid_move?(player_move_from, player_move_to)
+      @board.move_piece(player_move_from, player_move_to)
 
+      if @board.checkmate?(@current_player.color)
+        puts "Checkmate! #{@current_player.name} wins!"
+        break
+      elsif @board.stalemate?(@current_player.color)
+        puts "Stalemate! It's a draw."
+        break
+      elsif @board.in_check?(@current_player.color)
+        puts "#{@current_player.name} is in check!"
       end
-      # TODO: update board
-      # TODO: Review "next" keyword
-      # TODO: Check for check/checkmate/stalemate
-
-    switch_player
+    switch_turn
     end
   end
 
 end
+
+# en-passent rule for pawn
+# promotion rule for pawn
+# Castling

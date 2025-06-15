@@ -5,4 +5,8 @@ class Piece
     @color = color
     @symbol = symbol
   end
+
+  def dup
+    self.class.new(color) 
+  end
 end

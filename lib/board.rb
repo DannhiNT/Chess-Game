@@ -84,4 +84,76 @@ class Board
     piece = @board[row][col]
     piece && piece.color != color
   end
+
+  def move_piece(start_pos, end_pos) # [row, col]
+    start_row, start_col = start_pos
+    piece = @board[start_row][start_col]
+
+    end_row, end_col = end_pos
+    @board[end_row][end_col] = piece
+
+    @board[start_row][start_col] = nil
+  end
+
+  def king_position(color)
+    (0..7).each do |row|
+      (0..7).each do |col|
+        piece = @board[row][col]
+        return [row, col] if piece.is_a?(King) && piece.color == color
+      end
+    end
+    nil
+  end
+
+  def in_check?(color)
+    king_pos = king_position(color)
+    return false unless king_pos #if it is nil
+    (0..7).each do |row|
+      (0..7).each do |col|
+        piece = @board[row][col]
+        next if piece.nil? || piece.color == color 
+        piece_pos = [row, col]
+        valid_moves = piece.valid_move(piece_pos, self)
+        return true if valid_moves.include?(king_pos)
+      end
+    end
+    false
+  end
+
+  def duplicate_board
+    duped_board = Board.new
+    (0..7).each do |row|
+      (0..7).each do |col|
+        piece = @board[row][col]
+        duped_board.board[row][col] = piece.dup
+      end
+    end
+    duped_board
+  end
+
+  def no_legal_moves?(color)
+    (0..7).each do |row|
+      (0..7).each do |col|
+        piece = @board[row][col]
+        next if piece.nil? || piece.color != color
+        piece_pos = [row, col]
+        valid_moves = piece.valid_move(piece_pos, self)
+
+        valid_moves.each do |to_pos|
+          duped_board = duplicate_board
+          duped_board.move_piece(piece_pos, to_pos)
+          return false unless duped_board.in_check?(color)
+        end
+      end
+    end
+    true
+  end
+
+  def checkmate?(color)
+    in_check?(color) && no_legal_moves?(color)
+  end
+
+  def stalemate?(color)
+    !in_check?(color) && no_legal_moves?(color)
+  end
 end

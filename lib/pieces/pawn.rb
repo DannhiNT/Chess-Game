@@ -31,6 +31,22 @@ class Pawn < Piece
         valid_moves << diagonal_move
       end
     end
+
+    # en passant
+    if board.last_move && board.last_move[:piece].is_a?(Pawn)
+      last_piece = board.last_move[:piece]
+      last_from = board.last_move[:from]
+      last_to = board.last_move[:to]
+
+      if (last_from[0] - last_to[0]).abs == 2 # check if it is a 2_head forward move
+        if last_to[0] == row && (last_to[1] - col).abs == 1 # check if there is an adjacent enemy piece for en passent
+          en_passant_capture = [row + direction, last_to[1]]
+          valid_moves << en_passant_capture
+        end
+      end
+
+    end
+
     valid_moves
   end
 end

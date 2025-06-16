@@ -62,7 +62,10 @@ class Game
       @board.display_board
       puts "#{@current_player.name}'s turn"
       player_move_from, player_move_to = get_move_input
+
+      next if player_move_from.nil? || player_move_to.nil?
       next if !valid_move?(player_move_from, player_move_to)
+      
       @board.move_piece(player_move_from, player_move_to)
 
       if @board.checkmate?(@current_player.color)
@@ -80,6 +83,6 @@ class Game
 
 end
 
-# en-passent rule for pawn
-# promotion rule for pawn
-# Castling
+# TODO: en-passent rule for pawn
+# TODO: promotion rule for pawn
+# TODO: Castling

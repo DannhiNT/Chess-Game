@@ -6,7 +6,7 @@ require_relative 'pieces/knight'
 require_relative 'pieces/king'
 
 class Board
-  attr_reader :board
+  attr_reader :board, :last_move
   def initialize
     @board = Array.new(8) { Array.new(8, nil)}
   end
@@ -74,6 +74,7 @@ class Board
 
   def on_board?(pos)
     row, col = pos
+    return false if row.nil? || col.nil?
     return true if row.between?(0, 7) && col.between?(0, 7)
     false
   end
@@ -88,11 +89,18 @@ class Board
   def move_piece(start_pos, end_pos) # [row, col]
     start_row, start_col = start_pos
     piece = @board[start_row][start_col]
-
     end_row, end_col = end_pos
+
+    if piece.is_a?(Pawn) && start_col != end_col && @board[end_row][end_col].nil? # En-passant capture
+      captured_row = piece.color == :white ? end_row + 1 : end_row - 1
+      @board[captured_row][end_col] = nil
+    end
+
     @board[end_row][end_col] = piece
 
     @board[start_row][start_col] = nil
+
+    @last_move = { piece: piece, from: start_pos, to: end_pos }
   end
 
   def king_position(color)

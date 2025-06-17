@@ -6,7 +6,7 @@ class Bishop < Piece
     super("bishop", color, color == :white ? "♗" : "♝")
   end
 
-  def valid_move(pos, board)
+  def valid_move(pos, board, checking_check: true)
   row, col = pos
   valid_moves = []
 

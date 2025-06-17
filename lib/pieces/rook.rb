@@ -1,12 +1,13 @@
 require_relative '../piece'
 
 class Rook < Piece
-  attr_accessor :name, :color, :symbol
+  attr_accessor :name, :color, :symbol, :moved
   def initialize(color)
     super("rook", color, color == :white ? "♖" : "♜")
+    @moved = false
   end
 
-  def valid_move(pos, board)
+  def valid_move(pos, board, checking_check: true)
   row, col = pos
   valid_moves = []
 

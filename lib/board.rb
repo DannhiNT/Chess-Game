@@ -86,6 +86,40 @@ class Board
     piece && piece.color != color
   end
 
+  def square_under_attack?(pos, color)
+    (0..7).each do |row|
+      (0..7).each do |col|
+        piece = @board[row][col]
+        next if piece.nil? || piece.color == color
+        piece_valid_moves = piece.valid_move([row, col], @board, checking_check: false)
+        return true if piece_valid_moves.include?(pos)
+      end
+    end
+    false
+  end
+
+  def perform_castling(start_pos, end_pos)
+    start_row, start_col = start_pos
+    end_row, end_col = end_pos
+    king = @board[start_row][start_col]
+
+    if end_col == 6 # Kingside
+      rook = @board[start_row][7]
+      @board[end_row][end_col] = king
+      @board[start_row][5] = rook
+      @board[start_row][7] = nil
+    elsif end_col == 2 # Queenside
+      rook = @board[start_row][0]
+      @board[end_row][end_col] = king
+      @board[start_row][2] = rook
+      @board[start_row][0] = nil
+    end
+
+    @board[start_row][start_col] = nil
+    king.moved = true
+    rook.moved = true
+  end
+
   def get_promoted_pawn(color)
     puts "Pawn promotion! Choose a piece to promote to:"
     puts "Q for Queen, R for Rook, B for Bishop, K for Knight"
@@ -115,6 +149,11 @@ class Board
     piece = @board[start_row][start_col]
     end_row, end_col = end_pos
 
+    if piece.is_a?(King) && (start_col - end_col).abs == 2
+      perform_castling(start_pos, end_pos)
+      return
+    end
+
     if piece.is_a?(Pawn) && start_col != end_col && @board[end_row][end_col].nil? # En-passant capture
       captured_row = piece.color == :white ? end_row + 1 : end_row - 1
       @board[captured_row][end_col] = nil
@@ -128,9 +167,10 @@ class Board
       end
     end
 
+    # Regular move
     @board[end_row][end_col] = piece
-
     @board[start_row][start_col] = nil
+    piece.moved = true if piece.respond_to?(:moved)
 
     @last_move = { piece: piece, from: start_pos, to: end_pos }
   end

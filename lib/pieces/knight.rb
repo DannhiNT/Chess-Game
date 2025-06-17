@@ -6,7 +6,7 @@ class Knight < Piece
     super("knight", color, color == :white ? "♘" : "♞")
   end
 
-  def valid_move(pos, board) # calculate all possible moves a pawn can make from a given position
+  def valid_move(pos, board, checking_check: true) # calculate all possible moves a pawn can make from a given position
     row, col = pos
     valid_moves = []
     directions = [

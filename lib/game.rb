@@ -83,6 +83,4 @@ class Game
 
 end
 
-# TODO: en-passent rule for pawn
-# TODO: promotion rule for pawn
 # TODO: Castling

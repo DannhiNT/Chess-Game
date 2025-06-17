@@ -86,6 +86,30 @@ class Board
     piece && piece.color != color
   end
 
+  def get_promoted_pawn(color)
+    puts "Pawn promotion! Choose a piece to promote to:"
+    puts "Q for Queen, R for Rook, B for Bishop, K for Knight"
+    choice = nil
+    loop do
+      print "Enter your choice: "
+      input = gets.chomp.upcase
+      if %w[Q R B K].include?(input)
+        choice = input
+        break
+      else
+        puts "Invalid choice. Please enter Q, R, B, or K for pawn promotion."
+      end
+    end
+
+    new_piece = case choice 
+    when "Q" then Queen.new(color)
+    when "R" then Rook.new(color)
+    when "B" then Bishop.new(color)
+    when "K" then Knight.new(color)
+    end
+    new_piece
+  end
+
   def move_piece(start_pos, end_pos) # [row, col]
     start_row, start_col = start_pos
     piece = @board[start_row][start_col]
@@ -94,6 +118,14 @@ class Board
     if piece.is_a?(Pawn) && start_col != end_col && @board[end_row][end_col].nil? # En-passant capture
       captured_row = piece.color == :white ? end_row + 1 : end_row - 1
       @board[captured_row][end_col] = nil
+    end
+
+    if piece.is_a?(Pawn)
+      promotion_row = piece.color == :white ? 0 : 7
+      if end_row == promotion_row
+        promoted_pawn = @board.get_promoted_pawn(piece.color)
+        @board[end_row][end_col] = promoted_pawn
+      end
     end
 
     @board[end_row][end_col] = piece
